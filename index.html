@@ -392,7 +392,12 @@
         .ai-tab-btn.active { background: var(--skin); color: #fff; border-color: var(--skin); }
         .ai-panel { display: none; background: var(--bg2); border: 1px solid rgba(148,163,184,.1); border-radius: 20px; padding: 1.8rem; max-width: 780px; margin: auto; }
         .ai-panel.active { display: block; }
-        .chat-window { max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; padding: .5rem .2rem 1rem; }
+        .ai-power-tag {
+            display: flex; align-items: center; gap: .5rem; justify-content: center;
+            font-size: .78rem; color: var(--text2); margin-bottom: 1.2rem;
+        }
+        .ai-power-tag i { color: var(--accent); }
+        .chat-window { max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; padding: .5rem .2rem 1rem; }
         .chat-msg { display: flex; gap: .7rem; align-items: flex-start; }
         .chat-msg.user { flex-direction: row-reverse; }
         body.rtl .chat-msg.user { flex-direction: row; }
@@ -412,6 +417,11 @@
         body.rtl .chat-msg.bot .chat-bubble { border-top-left-radius: 14px; border-top-right-radius: 4px; }
         body.rtl .chat-msg.user .chat-bubble { border-top-right-radius: 14px; border-top-left-radius: 4px; }
         .chat-bubble a { color: var(--accent); }
+        .chat-bubble.typing-dots { display: flex; gap: 4px; align-items: center; padding: .9rem 1.1rem; }
+        .chat-bubble.typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--text2); animation: dotBounce 1.2s infinite; }
+        .chat-bubble.typing-dots span:nth-child(2) { animation-delay: .15s; }
+        .chat-bubble.typing-dots span:nth-child(3) { animation-delay: .3s; }
+        @keyframes dotBounce { 0%,60%,100%{transform:translateY(0);opacity:.5} 30%{transform:translateY(-4px);opacity:1} }
         .chat-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
         .chip {
             padding: .4rem .9rem; border-radius: 50px; font-size: .78rem; font-weight: 600;
@@ -419,6 +429,7 @@
             color: var(--accent); cursor: pointer; transition: all .2s;
         }
         .chip:hover { background: rgba(59,130,246,.2); }
+        .chip:disabled { opacity: .5; cursor: not-allowed; }
         .chat-input-row { display: flex; gap: .6rem; }
         .chat-input-row input {
             flex: 1; padding: .75rem 1rem; border-radius: 50px;
@@ -426,6 +437,7 @@
             color: var(--text); font-size: .88rem; font-family: inherit;
         }
         .chat-input-row input:focus { outline: none; border-color: var(--skin); }
+        .chat-input-row button:disabled { opacity: .6; cursor: not-allowed; }
         .match-textarea {
             width: 100%; min-height: 130px; resize: vertical;
             padding: 1rem; border-radius: 14px; border: 1px solid rgba(148,163,184,.2);
@@ -457,6 +469,10 @@
         .match-block li a { color: var(--accent); }
         .match-block.gaps li::before { color: var(--gold); }
         .match-cta { text-align: center; margin-top: 1.5rem; }
+        .match-summary { font-size: .92rem; color: var(--text); line-height: 1.7; margin-bottom: 1.4rem; padding: 1rem 1.2rem; background: rgba(59,130,246,.06); border-radius: 12px; border: 1px solid rgba(59,130,246,.15); }
+        .match-loading { text-align: center; padding: 2rem 0; color: var(--text2); font-size: .9rem; }
+        .match-loading i { color: var(--accent); margin-right: .5rem; }
+        .match-error { color: #f87171; font-size: .88rem; padding: 1rem; background: rgba(248,113,113,.08); border-radius: 12px; border: 1px solid rgba(248,113,113,.2); }
 
         /* ── FLOATING AI BUBBLE ── */
         #ai-bubble {
@@ -571,7 +587,7 @@
             </div>
             <div class="hero-badge b2">
                 <div class="badge-icon blue"><i class="fas fa-shield-alt"></i></div>
-                <div class="badge-text"><span data-i18n="badge_cyber">Cybersecurity</span><span data-i18n="badge_expert">Expert</span></div>
+                <div class="badge-text"><span data-i18n="badge_cyber">Technical</span><span data-i18n="badge_expert">Expert</span></div>
             </div>
         </div>
     </div>
@@ -658,7 +674,7 @@
                     </div>
                     <div class="tl-item">
                         <div class="tl-dot"></div>
-                        <div class="tl-date"><i class="fas fa-calendar-alt"></i> <span data-i18n="tl_e2_date">2025 – Present</span></div>
+                        <div class="tl-date"><i class="fas fa-calendar-alt"></i> <span data-i18n="tl_e2_date">2025 – 2027</span></div>
                         <div class="tl-title" data-i18n="tl_e2_title">Master's in AI Engineering</div>
                         <div class="tl-text" data-i18n="tl_e2_text">Study via the global Udemy platform.</div>
                     </div>
@@ -741,6 +757,7 @@
 
         <!-- CHAT PANEL -->
         <div class="ai-panel active" id="panel-chat">
+            <div class="ai-power-tag"><i class="fas fa-bolt"></i> <span data-i18n="ai_powered_by">Built-in smart assistant — runs entirely in your browser, grounded in Fares's verified CV data</span></div>
             <div class="chat-window" id="chatWindow">
                 <div class="chat-msg bot">
                     <div class="chat-avatar"><i class="fas fa-robot"></i></div>
@@ -757,12 +774,13 @@
             </div>
             <form class="chat-input-row" id="chatForm">
                 <input type="text" id="chatInput" data-i18n-placeholder="chat_placeholder" placeholder="Type a question, e.g. 'Have you worked on data analysis projects?'" autocomplete="off">
-                <button type="submit" class="btn-primary" style="padding:.75rem 1.3rem"><i class="fas fa-paper-plane"></i></button>
+                <button type="submit" class="btn-primary" id="chatSendBtn" style="padding:.75rem 1.3rem"><i class="fas fa-paper-plane"></i></button>
             </form>
         </div>
 
         <!-- MATCH PANEL -->
         <div class="ai-panel" id="panel-match">
+            <div class="ai-power-tag"><i class="fas fa-bolt"></i> <span data-i18n="ai_powered_by">Built-in smart assistant — runs entirely in your browser, grounded in Fares's verified CV data</span></div>
             <p style="color:var(--text2);font-size:.9rem;margin-bottom:1rem" data-i18n="match_intro">Paste a job description, project brief, or list of required skills below. The analyzer scans it against Fares's real skills, roles, and portfolio to show a match score, matched skills, potential gaps, and relevant projects — grounded only in verified CV data.</p>
             <textarea id="matchInput" class="match-textarea" data-i18n-placeholder="match_placeholder" placeholder="e.g. Looking for a developer with experience in data analysis, cybersecurity awareness training, and building websites for a healthcare organization..."></textarea>
             <button id="matchBtn" class="btn-primary" style="margin-top:1rem"><i class="fas fa-search"></i> <span data-i18n="match_btn">Analyze Match</span></button>
@@ -950,6 +968,7 @@ const I18N = {
         svc6_title: "Digital Marketing", svc6_text: "Marketing and promoting products online, reaching your target audience using the latest digital strategies.",
         ai_tag: "Talk To My Profile", ai_title: "AI Assistant",
         ai_subtitle: "Ask about my experience, or paste a job/project brief to see how well I match — answered instantly from my real CV data, no guessing.",
+        ai_powered_by: "Built-in smart assistant — runs entirely in your browser, grounded in Fares's verified CV data",
         tab_chat: "Chat With My CV", tab_match: "Job/Project Match Analyzer",
         chat_welcome: "Hi, I'm Fares's CV Assistant 👋 Ask me about his experience, skills, projects, availability, or how to reach him.",
         chip_experience: "Experience", chip_skills: "Skills", chip_projects: "Projects",
@@ -994,7 +1013,7 @@ const I18N = {
         hero_desc: "قدرات تقنية قوية، روح ريادية، وخبرة في العمل الإنساني. خبير في التكنولوجيا، تكنولوجيا التعليم، الذكاء الاصطناعي، وتحليل البيانات.",
         btn_hireme: "وظّفني", btn_downloadcv: "تحميل السيرة الذاتية",
         stat_experience: "سنوات خبرة", stat_certificates: "شهادة", stat_students: "طالب تم تدريبهم",
-        badge_available: "متاح", badge_freelance: "للعمل الحر", badge_cyber: "الأمن السيبراني", badge_expert: "خبير",
+        badge_available: "متاح", badge_freelance: "للعمل الحر", badge_cyber: "تقني", badge_expert: "خبير",
         about_tag: "من أنا", about_title: "نبذة عني",
         about_imprefix: "أنا", about_fullname: "المهندس فارس محمد منصور",
         about_p1: "مستشار تقني وتعليمي يتمتع بقدرات قوية وروح ريادية وخبرة في العمل الإنساني. خبير في التكنولوجيا وتكنولوجيا التعليم والذكاء الاصطناعي وتحليل البيانات.",
@@ -1019,7 +1038,7 @@ const I18N = {
         tl_w4_date: "2019 – حتى الآن", tl_w4_title: "مطوّر مواقع ويب",
         tl_w4_text: "إنشاء مواقع إلكترونية وملفات تعليمية للجامعات، والإشراف على معارض أعمال ومواقع الطلاب.",
         tl_e1_date: "2025 – 2027", tl_e1_title: "ماجستير إدارة الأعمال الرقمية", tl_e1_text: "جامعة القدس المفتوحة.",
-        tl_e2_date: "2025 – حتى الآن", tl_e2_title: "ماجستير هندسة الذكاء الاصطناعي", tl_e2_text: "دراسة عبر منصة Udemy العالمية.",
+        tl_e2_date: "2025 – 2027", tl_e2_title: "ماجستير هندسة الذكاء الاصطناعي", tl_e2_text: "دراسة عبر منصة Udemy العالمية.",
         tl_e3_date: "2019 – 2023", tl_e3_title: "بكالوريوس نظم المعلومات الحاسوبية", tl_e3_text: "تقنيات الويب — جامعة القدس المفتوحة.",
         tl_e4_date: "2021 – 2023", tl_e4_title: "إدارة الأعمال والمشاريع", tl_e4_text: "برنامج شهادات من شركة Google.",
         services_tag: "ماذا أقدم", services_title: "الخدمات", services_subtitle: "خدمات احترافية مصممة خصيصًا لاحتياجاتك",
@@ -1031,6 +1050,7 @@ const I18N = {
         svc6_title: "التسويق الرقمي", svc6_text: "تسويق وترويج المنتجات عبر الإنترنت، والوصول إلى جمهورك المستهدف باستخدام أحدث الاستراتيجيات الرقمية.",
         ai_tag: "تحدّث مع ملفي الشخصي", ai_title: "المساعد الذكي",
         ai_subtitle: "اسأل عن خبرتي، أو الصق وصف وظيفة أو مشروع لترى مدى التطابق — إجابات فورية من بيانات سيرتي الذاتية الحقيقية، بلا تخمين.",
+        ai_powered_by: "مساعد ذكي مدمج — يعمل بالكامل داخل متصفحك، مستند إلى بيانات السيرة الذاتية الموثقة لفارس",
         tab_chat: "تحدّث مع سيرتي الذاتية", tab_match: "محلل التطابق الوظيفي",
         chat_welcome: "مرحبًا، أنا مساعد فارس الذكي 👋 اسألني عن خبرته أو مهاراته أو مشاريعه أو مدى توفره أو كيفية التواصل معه.",
         chip_experience: "الخبرة", chip_skills: "المهارات", chip_projects: "المشاريع",
@@ -1101,12 +1121,6 @@ function applyLang(lang) {
     // Refresh chat welcome message + chip labels are handled by data-i18n already
     const welcome = document.getElementById("chatWelcomeMsg");
     if (welcome && welcome.dataset.userTouched !== "1") welcome.textContent = dict.chat_welcome;
-
-    // If a match result is already showing, re-render it in the new language
-    const resultBox = document.getElementById("matchResult");
-    if (resultBox.classList.contains("show") && resultBox.dataset.lastText) {
-        runMatchAnalysis(resultBox.dataset.lastText, false);
-    }
 }
 
 function toggleLang() { applyLang(currentLang === "en" ? "ar" : "en"); }
@@ -1168,48 +1182,224 @@ document.getElementById("ai-bubble").addEventListener("click", () => {
 });
 
 /* ============================================================
-   CV KNOWLEDGE BASE — single source of truth for the assistant.
-   Update this object whenever the CV changes; the chatbot and
-   the match analyzer both read from it, so nothing is invented.
-   Each entry carries an English and Arabic version of its text
-   so both the chatbot and the match analyzer stay bilingual.
+   CV KNOWLEDGE BASE — single source of truth. This full text
+   block is sent to Claude as grounding context so the AI answers
+   are smart, natural, and conversational, while staying 100%
+   accurate to Fares's real CV (no invented facts).
+   ============================================================ */
+const CV_CONTEXT_EN = `
+FULL NAME: Eng. Fares Mohammed Mansour
+LOCATION: Gaza, Palestine
+BIRTHDAY: 16 Dec 2001 (Age 24)
+DEGREE: BSc in Computer Information Systems (Web Technologies), Al-Quds Open University, 2019–2023
+AVAILABILITY: Available for freelance and full-time opportunities
+CONTACT: Phone/WhatsApp +970 595438486 (https://api.whatsapp.com/send/?phone=%2B970595438486), Email faresmansour.ps@gmail.com, Social linktr.ee/eng.faresmansour
+
+SUMMARY: Technical and Educational Advisor with strong technical capabilities, entrepreneurial spirit, and experience in humanitarian work. Expert in technology, education technology, artificial intelligence, and data analysis. Trainer and organizer of courses and workshops, most notably in cybersecurity, programming, and protection from cyber extortion.
+
+TECHNICAL SKILLS (self-rated):
+- Professional Office Programs: 90%
+- Problem Solving: 95%
+- Security Risk Management: 86%
+- Data Analytics: 85%
+- Web Development: 80%
+- Software Development: 77%
+
+WORK EXPERIENCE:
+1. IT Engineer & Data Analyst — Al-Awda Health and Community Association (2025–Present): IT & Communications Engineer and Data Analyst at Al-Awda Complex, Nuseirat, Gaza. Handles technology infrastructure and data analysis in a health/community organization context.
+2. Humanitarian Programs Coordinator — Independent/NGO work (2023–Present): Managing humanitarian initiatives during the Gaza war, supporting orphans and displaced persons, and managing survivor data.
+3. Inventory Manager — Palberg Printing Company (2023–2024): Managing inventories.
+4. Web Developer — Freelance/Universities (2019–Present): Creating websites and educational files for universities, supervising student portfolios and websites.
+
+EDUCATION:
+- Master of Digital Business Administration — Al-Quds Open University (2025–2027, in progress)
+- Master's in AI Engineering — Udemy global platform (2025–Present, in progress)
+- Bachelor's in Computer Information Systems, Web Technologies — Al-Quds Open University (2019–2023)
+- Business and Project Management Certification — Google Inc. (2021–2023)
+
+PROJECTS:
+1. Voice Control AI Application (Bachelor's graduation project): A voice-controlled desktop application using AI — completely hands-free computer control via spoken commands. Link: https://drive.google.com/file/d/1npNUhq2Z87t4mVx_Pjz5pxi3e-7truVX/view?usp=sharing
+2. Comprehensive Online Store (E-Commerce): A large-scale e-commerce platform in the style of Amazon/Alibaba, thousands of products, designed for efficiency across Gaza and the West Bank. Case study available on request.
+3. SysDiag Pro: A free Arabic tool for device diagnostics — 16 diagnostic modules, live monitoring, interactive tests, professional reports, for developers and sysadmins. Link: https://www.mediafire.com/file/zdgxysemr2ue4qw/SysDiag_Pro.zip/file
+4. Energy Systems (ES): A system specializing in energy and AI systems — still under development, to be announced later.
+
+CERTIFICATES (24+ total): Business & Project Management, Meta Verse, Digital Marketing, HTML/CSS/JS/SQL/MySQL/Python, WordPress, Project Management, Successful Mentality, ICDL (International Computer Driving License), Network Science, Professional English Level 4, File Design & Personal Website Programming, Training of Trainers (TOT), EF SET Certificate, Red Crescent First Aid, Security Risk Management, Cyber Hacker Certified (CHC), Employee Cyber Security Awareness, Gender-Based Violence First Support, Data Science & Analytics, Diploma in Project Management, BSc Computer Information Systems.
+
+SERVICES OFFERED: Security Risk Management, Data Analytics, Web Design & Development, Project Management, Problem Solving, Digital Marketing.
+
+CV / RESUME DOWNLOAD LINK: https://drive.google.com/file/d/1Zqoa0dfJGoQ0dtKcdwrB-3ZDW4NXQLwe/view?usp=sharing
+ALL CERTIFICATES FOLDER: https://drive.google.com/drive/folders/1TTmiT0oGlCMpKeg2v0xDYyG3azWenMyv?usp=sharing
+`;
+
+const CV_CONTEXT_AR = `
+الاسم الكامل: المهندس فارس محمد منصور
+الموقع: غزة، فلسطين
+تاريخ الميلاد: 16 ديسمبر 2001 (العمر 24 عامًا)
+الدرجة العلمية: بكالوريوس نظم المعلومات الحاسوبية (تقنيات الويب) — جامعة القدس المفتوحة، 2019–2023
+التوفر: متاح للعمل الحر والدوام الكامل
+التواصل: هاتف/واتساب +970595438486 (https://api.whatsapp.com/send/?phone=%2B970595438486)، البريد الإلكتروني faresmansour.ps@gmail.com، حساب linktr.ee/eng.faresmansour
+
+نبذة: مستشار تقني وتعليمي يتمتع بقدرات تقنية قوية وروح ريادية وخبرة في العمل الإنساني. خبير في التكنولوجيا وتكنولوجيا التعليم والذكاء الاصطناعي وتحليل البيانات. مدرب ومنظم دورات وورش عمل، أبرزها في الأمن السيبراني والبرمجة والحماية من الابتزاز الإلكتروني.
+
+المهارات التقنية (تقييم ذاتي):
+- برامج الأوفيس الاحترافية: 90%
+- حل المشكلات: 95%
+- إدارة المخاطر الأمنية: 86%
+- تحليل البيانات: 85%
+- تطوير المواقع: 80%
+- تطوير البرمجيات: 77%
+
+الخبرة العملية:
+1. مهندس تقنية معلومات ومحلل بيانات — جمعية العودة الصحية والمجتمعية (2025 – حتى الآن): مهندس تقنية معلومات واتصالات ومحلل بيانات في مجمع العودة، النصيرات، غزة. يتعامل مع البنية التحتية التقنية وتحليل البيانات ضمن سياق مؤسسة صحية/مجتمعية.
+2. منسّق برامج إنسانية — عمل مستقل/منظمات غير حكومية (2023 – حتى الآن): إدارة المبادرات الإنسانية خلال حرب غزة، ودعم الأيتام والنازحين، وإدارة بيانات الناجين.
+3. مدير مخازن — شركة بالبيرغ للطباعة (2023–2024): إدارة المخزون.
+4. مطوّر مواقع ويب — عمل حر/جامعات (2019 – حتى الآن): إنشاء مواقع إلكترونية وملفات تعليمية للجامعات، والإشراف على معارض أعمال ومواقع الطلاب.
+
+التعليم:
+- ماجستير إدارة الأعمال الرقمية — جامعة القدس المفتوحة (2025–2027، قيد الدراسة)
+- ماجستير هندسة الذكاء الاصطناعي — منصة Udemy العالمية (2025 – حتى الآن، قيد الدراسة)
+- بكالوريوس نظم المعلومات الحاسوبية، تقنيات الويب — جامعة القدس المفتوحة (2019–2023)
+- شهادة إدارة الأعمال والمشاريع — Google Inc. (2021–2023)
+
+المشاريع:
+1. تطبيق تحكم صوتي بالذكاء الاصطناعي (مشروع التخرج): تطبيق سطح مكتب يعمل بالتحكم الصوتي باستخدام الذكاء الاصطناعي — تحكم كامل بالحاسوب دون استخدام اليدين عبر الأوامر الصوتية. الرابط: https://drive.google.com/file/d/1npNUhq2Z87t4mVx_Pjz5pxi3e-7truVX/view?usp=sharing
+2. متجر إلكتروني شامل (تجارة إلكترونية): منصة تجارة إلكترونية واسعة النطاق على غرار أمازون وعلي بابا، تضم آلاف المنتجات، مصممة بكفاءة لتخدم غزة والضفة الغربية. دراسة حالة متاحة عند الطلب.
+3. SysDiag Pro: أداة عربية مجانية لتشخيص الأجهزة — 16 وحدة تشخيصية، مراقبة حية، اختبارات تفاعلية، تقارير احترافية، للمطورين ومسؤولي الأنظمة. الرابط: https://www.mediafire.com/file/zdgxysemr2ue4qw/SysDiag_Pro.zip/file
+4. أنظمة الطاقة (ES): نظام متخصص في أنظمة الطاقة والذكاء الاصطناعي — لا يزال قيد التطوير، وسيُعلن عنه لاحقًا.
+
+الشهادات (أكثر من 24 شهادة): إدارة الأعمال والمشاريع، الميتافيرس، التسويق الرقمي، HTML/CSS/JS/SQL/MySQL/Python، ووردبريس، إدارة المشاريع، عقلية النجاح، ICDL، علم الشبكات، الإنجليزية الاحترافية المستوى الرابع، تصميم الملفات وبرمجة المواقع الشخصية، تدريب المدربين (TOT)، شهادة EF SET، الإسعافات الأولية (الهلال الأحمر)، إدارة المخاطر الأمنية، قرصنة أخلاقية معتمد (CHC)، التوعية بالأمن السيبراني للموظفين، الدعم الأولي لضحايا العنف القائم على النوع الاجتماعي، علم البيانات والتحليل، دبلوم إدارة المشاريع، بكالوريوس نظم المعلومات الحاسوبية.
+
+الخدمات المقدمة: إدارة المخاطر الأمنية، تحليل البيانات، تصميم وتطوير المواقع، إدارة المشاريع، حل المشكلات، التسويق الرقمي.
+
+رابط تحميل السيرة الذاتية: https://drive.google.com/file/d/1Zqoa0dfJGoQ0dtKcdwrB-3ZDW4NXQLwe/view?usp=sharing
+مجلد جميع الشهادات: https://drive.google.com/drive/folders/1TTmiT0oGlCMpKeg2v0xDYyG3azWenMyv?usp=sharing
+`;
+
+const CV_LINKS = {
+    whatsapp: "https://api.whatsapp.com/send/?phone=%2B970595438486",
+    email: "faresmansour.ps@gmail.com",
+    linktree: "http://www.linktr.ee/eng.faresmansour",
+    cv: "https://drive.google.com/file/d/1Zqoa0dfJGoQ0dtKcdwrB-3ZDW4NXQLwe/view?usp=sharing"
+};
+
+/* ── TAB SWITCHING ── */
+document.querySelectorAll(".ai-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".ai-tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".ai-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    });
+});
+
+/* ============================================================
+/* ============================================================
+   LOCAL INTELLIGENCE ENGINE — 100% self-contained.
+   No external network calls, no API keys, nothing that can leak
+   or run out of credit. Uses normalized text matching, typo-
+   tolerant fuzzy matching, weighted multi-intent scoring, and
+   varied natural-language templates — grounded strictly in
+   Fares's verified CV data. Powers both the chatbot and the
+   job/project match analyzer.
+   ============================================================ */
+
+// ---- text normalization (handles Arabic diacritics/letter variants + case) ----
+function normalizeText(str) {
+    return (str || "").toLowerCase()
+        .replace(/[\u064B-\u0652\u0670]/g, "")      // strip Arabic diacritics
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+function tokenize(str) { return normalizeText(str).split(" ").filter(Boolean); }
+
+// ---- Levenshtein distance for typo tolerance ----
+function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = [];
+    for (let i = 0; i <= m; i++) dp.push([i, ...Array(n).fill(0)]);
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+    }
+    return dp[m][n];
+}
+
+// Score how well a keyword (possibly multi-word) appears in a normalized text.
+// Returns a weight: 1 for exact phrase match, 0.6 for a fuzzy single-word match, 0 otherwise.
+function keywordScore(normalizedText, tokens, keyword) {
+    const kw = normalizeText(keyword);
+    if (!kw) return 0;
+    if (normalizedText.includes(kw)) return 1;
+    const kwTokens = kw.split(" ");
+    if (kwTokens.length === 1 && kw.length >= 3) {
+        for (const t of tokens) {
+            if (Math.abs(t.length - kw.length) > 2) continue;
+            const thresh = kw.length <= 4 ? 1 : 2;
+            if (levenshtein(t, kw) <= thresh) return 0.6;
+        }
+    }
+    return 0;
+}
+
+/* ============================================================
+   STRUCTURED CV KNOWLEDGE BASE — bilingual, keyword-rich.
+   This is the single source of truth. Every answer the engine
+   gives traces back to a concrete field here.
    ============================================================ */
 const CV = {
     name: { en: "Eng. Fares Mohammed Mansour", ar: "المهندس فارس محمد منصور" },
     location: { en: "Gaza, Palestine", ar: "غزة، فلسطين" },
-    availability: { en: "Available for freelance and full-time opportunities", ar: "متاح للعمل الحر والدوام الكامل" },
-    contact: { phone: "+970 595438486", whatsapp: "https://api.whatsapp.com/send/?phone=%2B970595438486", email: "faresmansour.ps@gmail.com", linktree: "linktr.ee/eng.faresmansour" },
+    age: { en: "24 (born 16 Dec 2001)", ar: "24 عامًا (مواليد 16 ديسمبر 2001)" },
+    degree: { en: "BSc in Computer Information Systems (Web Technologies), Al-Quds Open University", ar: "بكالوريوس نظم المعلومات الحاسوبية (تقنيات الويب)، جامعة القدس المفتوحة" },
+    availability: { en: "available for both freelance and full-time opportunities", ar: "متاح للعمل الحر والدوام الكامل" },
+    contact: {
+        phone: "+970 595438486",
+        whatsapp: "https://api.whatsapp.com/send/?phone=%2B970595438486",
+        email: "faresmansour.ps@gmail.com",
+        linktree: "http://www.linktr.ee/eng.faresmansour",
+        cv: "https://drive.google.com/file/d/1Zqoa0dfJGoQ0dtKcdwrB-3ZDW4NXQLwe/view?usp=sharing"
+    },
     skills: [
-        { en: "Professional Office Programs", ar: "برامج الأوفيس الاحترافية", level: 90, keywords: ["office", "excel", "word", "powerpoint"] },
-        { en: "Data Analytics", ar: "تحليل البيانات", level: 85, keywords: ["data", "analytics", "analysis", "بيانات", "تحليل"] },
-        { en: "Problem Solving", ar: "حل المشكلات", level: 95, keywords: ["problem solving", "troubleshooting", "حل مشاكل", "حل المشكلات"] },
-        { en: "Software Development", ar: "تطوير البرمجيات", level: 77, keywords: ["software", "python", "programming", "developer", "برمجة"] },
-        { en: "Web Development", ar: "تطوير المواقع", level: 80, keywords: ["web", "website", "frontend", "backend", "موقع", "ويب"] },
-        { en: "Security Risk Management", ar: "إدارة المخاطر الأمنية", level: 86, keywords: ["security", "cyber", "risk", "أمن", "حماية", "سايبر"] }
+        { en: "Professional Office Programs", ar: "برامج الأوفيس الاحترافية", level: 90, kw: { en: ["office", "excel", "word", "powerpoint", "microsoft office"], ar: ["اوفيس", "اكسل", "وورد", "بوربوينت"] } },
+        { en: "Problem Solving", ar: "حل المشكلات", level: 95, kw: { en: ["problem solving", "troubleshooting", "analytical thinking"], ar: ["حل مشاكل", "حل المشكلات", "تفكير تحليلي"] } },
+        { en: "Security Risk Management", ar: "إدارة المخاطر الأمنية", level: 86, kw: { en: ["security", "cyber", "cybersecurity", "hack", "risk management", "penetration", "infosec"], ar: ["امن", "حماية", "سايبر", "اختراق", "مخاطر امنيه", "امن سيبراني"] } },
+        { en: "Data Analytics", ar: "تحليل البيانات", level: 85, kw: { en: ["data", "analytics", "analysis", "data analyst", "data science", "statistics", "dashboard", "reporting"], ar: ["بيانات", "تحليل", "محلل بيانات", "احصاء", "تقارير"] } },
+        { en: "Web Development", ar: "تطوير المواقع", level: 80, kw: { en: ["web", "website", "frontend", "backend", "wordpress", "html", "css"], ar: ["موقع", "ويب", "مواقع", "ووردبريس"] } },
+        { en: "Software Development", ar: "تطوير البرمجيات", level: 77, kw: { en: ["software", "python", "programming", "developer", "coding", "sql", "mysql", "app development"], ar: ["برمجة", "بايثون", "مطور", "تطبيقات", "اكواد"] } }
     ],
     experience: [
-        { role: { en: "IT Engineer & Data Analyst", ar: "مهندس تقنية معلومات ومحلل بيانات" }, org: "Al-Awda Health and Community Association", period: { en: "2025 – Present", ar: "2025 – حتى الآن" }, text: { en: "IT & Communications Engineer and Data Analyst at Al-Awda Complex, Nuseirat.", ar: "مهندس تقنية معلومات واتصالات ومحلل بيانات في مجمع العودة، النصيرات." }, tags: ["health", "medical", "hospital", "data", "it", "clinic", "صحي", "مستشفى"] },
-        { role: { en: "Humanitarian Programs Coordinator", ar: "منسّق برامج إنسانية" }, org: "Independent / NGO work", period: { en: "2023 – Present", ar: "2023 – حتى الآن" }, text: { en: "Managing humanitarian initiatives during the Gaza war, supporting orphans and displaced persons, and managing survivor data.", ar: "إدارة المبادرات الإنسانية خلال حرب غزة، ودعم الأيتام والنازحين، وإدارة بيانات الناجين." }, tags: ["humanitarian", "ngo", "coordination", "data", "إنساني"] },
-        { role: { en: "Inventory Manager", ar: "مدير مخازن" }, org: "Palberg Printing Company", period: { en: "2023 – 2024", ar: "2023 – 2024" }, text: { en: "Managing inventories at Palberg Printing Company.", ar: "إدارة المخزون في شركة بالبيرغ للطباعة." }, tags: ["inventory", "logistics", "operations", "مخزون"] },
-        { role: { en: "Web Developer", ar: "مطوّر مواقع ويب" }, org: "Freelance / Universities", period: { en: "2019 – Present", ar: "2019 – حتى الآن" }, text: { en: "Creating websites and educational files for universities, supervising student portfolios and websites.", ar: "إنشاء مواقع إلكترونية وملفات تعليمية للجامعات، والإشراف على معارض أعمال ومواقع الطلاب." }, tags: ["web", "website", "education", "portfolio", "موقع", "تعليم"] }
+        { role: { en: "IT Engineer & Data Analyst", ar: "مهندس تقنية معلومات ومحلل بيانات" }, org: "Al-Awda Health and Community Association", period: { en: "2025 – Present", ar: "2025 – حتى الآن" }, text: { en: "IT & Communications Engineer and Data Analyst at Al-Awda Complex, Nuseirat, Gaza — handling technology infrastructure and data analysis in a health/community organization.", ar: "مهندس تقنية معلومات واتصالات ومحلل بيانات في مجمع العودة، النصيرات، غزة — يتعامل مع البنية التحتية التقنية وتحليل البيانات ضمن مؤسسة صحية ومجتمعية." }, kw: { en: ["health", "hospital", "medical", "clinic", "healthcare", "ngo", "community", "it engineer"], ar: ["صحي", "مستشفى", "طبي", "عيادة", "صحه", "منظمه"] } },
+        { role: { en: "Humanitarian Programs Coordinator", ar: "منسّق برامج إنسانية" }, org: "Independent / NGO work", period: { en: "2023 – Present", ar: "2023 – حتى الآن" }, text: { en: "Managing humanitarian initiatives during the Gaza war, supporting orphans and displaced persons, and managing survivor data.", ar: "إدارة المبادرات الإنسانية خلال حرب غزة، ودعم الأيتام والنازحين، وإدارة بيانات الناجين." }, kw: { en: ["humanitarian", "ngo", "coordination", "orphans", "displaced", "relief", "aid"], ar: ["انساني", "تنسيق", "ايتام", "نازحين", "اغاثه"] } },
+        { role: { en: "Inventory Manager", ar: "مدير مخازن" }, org: "Palberg Printing Company", period: { en: "2023 – 2024", ar: "2023 – 2024" }, text: { en: "Managing inventories at Palberg Printing Company.", ar: "إدارة المخزون في شركة بالبيرغ للطباعة." }, kw: { en: ["inventory", "logistics", "operations", "warehouse", "supply chain"], ar: ["مخزون", "لوجستيات", "مستودع"] } },
+        { role: { en: "Web Developer", ar: "مطوّر مواقع ويب" }, org: "Freelance / Universities", period: { en: "2019 – Present", ar: "2019 – حتى الآن" }, text: { en: "Creating websites and educational files for universities, supervising student portfolios and websites.", ar: "إنشاء مواقع إلكترونية وملفات تعليمية للجامعات، والإشراف على معارض أعمال ومواقع الطلاب." }, kw: { en: ["web", "website", "education", "portfolio", "university", "school"], ar: ["موقع", "تعليم", "جامعه", "معرض اعمال"] } }
     ],
     education: [
-        { title: { en: "Master of Digital Business Administration", ar: "ماجستير إدارة الأعمال الرقمية" }, org: "Al-Quds Open University", period: { en: "2025 – 2027", ar: "2025 – 2027" } },
-        { title: { en: "Master's in AI Engineering", ar: "ماجستير هندسة الذكاء الاصطناعي" }, org: "Udemy (global platform)", period: { en: "2025 – Present", ar: "2025 – حتى الآن" } },
+        { title: { en: "Master of Digital Business Administration", ar: "ماجستير إدارة الأعمال الرقمية" }, org: "Al-Quds Open University", period: { en: "2025 – 2027 (in progress)", ar: "2025 – 2027 (قيد الدراسة)" } },
+        { title: { en: "Master's in AI Engineering", ar: "ماجستير هندسة الذكاء الاصطناعي" }, org: "Udemy (global platform)", period: { en: "2025 – 2027 (in progress)", ar: "2025 – حتى الآن (قيد الدراسة)" } },
         { title: { en: "Bachelor's in Computer Information Systems (Web Technologies)", ar: "بكالوريوس نظم المعلومات الحاسوبية (تقنيات الويب)" }, org: "Al-Quds Open University", period: { en: "2019 – 2023", ar: "2019 – 2023" } },
         { title: { en: "Business and Project Management Certification", ar: "شهادة إدارة الأعمال والمشاريع" }, org: "Google Inc.", period: { en: "2021 – 2023", ar: "2021 – 2023" } }
     ],
     projects: [
-        { name: { en: "Voice Control AI Application", ar: "تطبيق تحكم صوتي بالذكاء الاصطناعي" }, tag: { en: "Bachelor's Project", ar: "مشروع التخرج" }, text: { en: "A voice-controlled desktop application using AI — hands-free control of the computer through spoken commands.", ar: "تطبيق للتحكم الصوتي بالحاسوب باستخدام الذكاء الاصطناعي — تحكم كامل بدون استخدام اليدين." }, link: "https://drive.google.com/file/d/1npNUhq2Z87t4mVx_Pjz5pxi3e-7truVX/view?usp=sharing", tags: ["ai", "voice", "artificial intelligence", "assistant", "ذكاء اصطناعي", "صوت"] },
-        { name: { en: "Comprehensive Online Store (E-Commerce)", ar: "متجر إلكتروني شامل" }, tag: { en: "E-Commerce", ar: "تجارة إلكترونية" }, text: { en: "A large-scale e-commerce platform with thousands of products, designed for efficiency across Gaza and the West Bank.", ar: "منصة تجارة إلكترونية واسعة النطاق تضم آلاف المنتجات، مصممة لتخدم غزة والضفة الغربية بكفاءة." }, link: null, tags: ["ecommerce", "online store", "web", "متجر", "تجارة"] },
-        { name: { en: "SysDiag Pro", ar: "SysDiag Pro" }, tag: { en: "Diagnostics Tool", ar: "أداة تشخيص" }, text: { en: "A free Arabic device-diagnostics tool with 16 diagnostic modules, live monitoring, interactive tests and professional reports.", ar: "أداة عربية مجانية لتشخيص الأجهزة تضم 16 وحدة تشخيصية ومراقبة حية واختبارات تفاعلية وتقارير احترافية." }, link: "https://www.mediafire.com/file/zdgxysemr2ue4qw/SysDiag_Pro.zip/file", tags: ["diagnostics", "systems", "software", "tool", "أنظمة", "تشخيص"] },
-        { name: { en: "Energy Systems (ES)", ar: "أنظمة الطاقة" }, tag: { en: "In Development", ar: "قيد التطوير" }, text: { en: "A system specializing in energy and artificial intelligence systems — under development.", ar: "نظام متخصص في أنظمة الطاقة والذكاء الاصطناعي — قيد التطوير." }, link: null, tags: ["energy", "ai", "systems", "طاقة"] }
+        { name: { en: "Voice Control AI Application", ar: "تطبيق تحكم صوتي بالذكاء الاصطناعي" }, tag: { en: "Bachelor's Project", ar: "مشروع التخرج" }, text: { en: "A voice-controlled desktop application using AI — hands-free computer control through spoken commands.", ar: "تطبيق للتحكم الصوتي بالحاسوب باستخدام الذكاء الاصطناعي — تحكم كامل بدون استخدام اليدين عبر الأوامر الصوتية." }, link: "https://drive.google.com/file/d/1npNUhq2Z87t4mVx_Pjz5pxi3e-7truVX/view?usp=sharing", kw: { en: ["ai", "voice", "artificial intelligence", "assistant", "speech", "automation"], ar: ["ذكاء اصطناعي", "صوت", "مساعد صوتي", "اتمته"] } },
+        { name: { en: "Comprehensive Online Store (E-Commerce)", ar: "متجر إلكتروني شامل" }, tag: { en: "E-Commerce", ar: "تجارة إلكترونية" }, text: { en: "A large-scale e-commerce platform with thousands of products, designed for efficiency across Gaza and the West Bank.", ar: "منصة تجارة إلكترونية واسعة النطاق تضم آلاف المنتجات، مصممة لتخدم غزة والضفة الغربية بكفاءة." }, link: null, kw: { en: ["ecommerce", "e-commerce", "online store", "shop", "marketplace", "amazon"], ar: ["متجر", "تجاره الكترونيه", "سوق الكتروني"] } },
+        { name: { en: "SysDiag Pro", ar: "SysDiag Pro" }, tag: { en: "Diagnostics Tool", ar: "أداة تشخيص" }, text: { en: "A free Arabic device-diagnostics tool with 16 diagnostic modules, live monitoring, interactive tests and professional reports.", ar: "أداة عربية مجانية لتشخيص الأجهزة تضم 16 وحدة تشخيصية ومراقبة حية واختبارات تفاعلية وتقارير احترافية." }, link: "https://www.mediafire.com/file/zdgxysemr2ue4qw/SysDiag_Pro.zip/file", kw: { en: ["diagnostics", "systems", "software tool", "monitoring", "sysadmin"], ar: ["انظمه", "تشخيص", "مراقبه", "ادوات"] } },
+        { name: { en: "Energy Systems (ES)", ar: "أنظمة الطاقة" }, tag: { en: "In Development", ar: "قيد التطوير" }, text: { en: "A system specializing in energy and artificial intelligence — currently under development.", ar: "نظام متخصص في أنظمة الطاقة والذكاء الاصطناعي — قيد التطوير حاليًا." }, link: null, kw: { en: ["energy", "power systems", "renewable"], ar: ["طاقه", "كهرباء"] } }
     ],
     certificates: [
         { en: "Business & Project Management", ar: "إدارة الأعمال والمشاريع" }, { en: "Meta Verse", ar: "الميتافيرس" },
         { en: "Digital Marketing", ar: "التسويق الرقمي" }, { en: "HTML, CSS, JS, SQL, MySQL, Python", ar: "HTML وCSS وJS وSQL وMySQL وPython" },
         { en: "WordPress", ar: "ووردبريس" }, { en: "Project Management", ar: "إدارة المشاريع" },
-        { en: "Successful Mentality", ar: "عقلية النجاح" }, { en: "ICDL", ar: "ICDL" },
+        { en: "Successful Mentality", ar: "عقلية النجاح" }, { en: "ICDL — International Computer Driving License", ar: "ICDL — رخصة القيادة الدولية للحاسوب" },
         { en: "Network Science", ar: "علم الشبكات" }, { en: "Professional English — Level 4", ar: "الإنجليزية الاحترافية — المستوى الرابع" },
         { en: "File Design & Personal Website Programming", ar: "تصميم الملفات وبرمجة المواقع الشخصية" },
         { en: "Training of Trainers (TOT)", ar: "تدريب المدربين (TOT)" }, { en: "EF SET Certificate", ar: "شهادة EF SET" },
@@ -1226,127 +1416,226 @@ const CV = {
     ]
 };
 
-/* Common requirement categories NOT covered by the CV — used only to
-   surface honest "potential gaps" in the match analyzer. Each entry
-   is a keyword set describing a skill area outside the CV data. */
+// Gap categories: things genuinely NOT covered by the CV, used only for
+// honest "potential gaps" — never invented, always transparent.
 const GAP_CATEGORIES = [
-    { en: "Mobile app development (iOS/Android)", ar: "تطوير تطبيقات الجوال (iOS/Android)", keywords: ["mobile app", "ios", "android", "swift", "kotlin", "flutter", "react native", "تطبيق جوال", "تطبيقات الجوال"] },
-    { en: "UI/UX design", ar: "تصميم واجهات وتجربة المستخدم (UI/UX)", keywords: ["ui/ux", "ux design", "ui design", "figma", "adobe xd", "تصميم واجهات", "تجربة المستخدم"] },
-    { en: "Cloud infrastructure (AWS/Azure/GCP)", ar: "البنية السحابية (AWS/Azure/GCP)", keywords: ["aws", "azure", "gcp", "cloud infrastructure", "devops", "kubernetes", "docker", "سحابة", "حوسبة سحابية"] },
-    { en: "Machine learning model development", ar: "تطوير نماذج تعلّم آلي", keywords: ["tensorflow", "pytorch", "machine learning model", "deep learning", "نماذج تعلم آلي", "تعلم عميق"] },
-    { en: "Graphic design / branding", ar: "التصميم الجرافيكي / الهوية البصرية", keywords: ["graphic design", "branding", "logo design", "illustrator", "تصميم جرافيك", "هوية بصرية"] },
-    { en: "Video production / editing", ar: "إنتاج ومونتاج الفيديو", keywords: ["video editing", "video production", "premiere pro", "after effects", "مونتاج", "إنتاج فيديو"] },
-    { en: "Accounting / financial management", ar: "المحاسبة / الإدارة المالية", keywords: ["accounting", "bookkeeping", "financial modeling", "محاسبة", "إدارة مالية"] },
-    { en: "Legal / compliance work", ar: "الأعمال القانونية / الامتثال", keywords: ["legal counsel", "compliance officer", "قانوني", "امتثال"] }
+    { en: "Mobile app development (iOS/Android)", ar: "تطوير تطبيقات الجوال (iOS/Android)", kw: { en: ["mobile app", "ios", "android", "swift", "kotlin", "flutter", "react native"], ar: ["تطبيق جوال", "تطبيقات الجوال", "اندرويد", "ايفون"] } },
+    { en: "UI/UX design", ar: "تصميم واجهات وتجربة المستخدم (UI/UX)", kw: { en: ["ui ux", "ux design", "ui design", "figma", "adobe xd", "user experience"], ar: ["تصميم واجهات", "تجربه المستخدم", "فيجما"] } },
+    { en: "Cloud infrastructure (AWS/Azure/GCP)", ar: "البنية السحابية (AWS/Azure/GCP)", kw: { en: ["aws", "azure", "gcp", "cloud infrastructure", "devops", "kubernetes", "docker"], ar: ["سحابه", "حوسبه سحابيه", "كلاود"] } },
+    { en: "Machine learning model development", ar: "تطوير نماذج تعلّم آلي", kw: { en: ["tensorflow", "pytorch", "machine learning model", "deep learning", "neural network"], ar: ["نماذج تعلم الي", "تعلم عميق", "شبكات عصبيه"] } },
+    { en: "Graphic design / branding", ar: "التصميم الجرافيكي / الهوية البصرية", kw: { en: ["graphic design", "branding", "logo design", "illustrator", "photoshop"], ar: ["تصميم جرافيك", "هويه بصريه", "شعار", "فوتوشوب"] } },
+    { en: "Video production / editing", ar: "إنتاج ومونتاج الفيديو", kw: { en: ["video editing", "video production", "premiere pro", "after effects"], ar: ["مونتاج", "انتاج فيديو"] } },
+    { en: "Accounting / financial management", ar: "المحاسبة / الإدارة المالية", kw: { en: ["accounting", "bookkeeping", "financial modeling", "audit"], ar: ["محاسبه", "اداره ماليه", "تدقيق"] } },
+    { en: "Legal / compliance work", ar: "الأعمال القانونية / الامتثال", kw: { en: ["legal counsel", "compliance officer", "contract law"], ar: ["قانوني", "امتثال", "عقود"] } }
 ];
 
-/* ── TAB SWITCHING ── */
-document.querySelectorAll(".ai-tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelectorAll(".ai-tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".ai-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-    });
-});
+/* ============================================================
+   INTENT DEFINITIONS — each has bilingual trigger keywords and
+   a function that renders the answer from CV data.
+   ============================================================ */
+function buildIntents() {
+    const c = CV.contact;
+    return [
+        {
+            id: "greeting",
+            kw: { en: ["hi", "hello", "hey", "good morning", "good evening"], ar: ["مرحبا", "اهلا", "السلام عليكم", "هاي", "صباح الخير", "مساء الخير"] },
+            answer: L => L === "ar"
+                ? `مرحبًا! أنا مساعد فارس الذكي، أعمل بالكامل داخل هذه الصفحة. اسألني عن خبرته، مهاراته، مشاريعه، شهاداته، أو كيفية التواصل معه.`
+                : `Hello! I'm Fares's built-in assistant, running entirely inside this page. Ask me about his experience, skills, projects, certificates, or how to reach him.`
+        },
+        {
+            id: "thanks",
+            kw: { en: ["thanks", "thank you", "appreciate"], ar: ["شكرا", "شكرًا", "يعطيك العافيه", "ممتاز"] },
+            answer: L => L === "ar" ? `العفو! يسعدني مساعدتك أكثر إن أردت.` : `You're welcome! Happy to help further.`
+        },
+        {
+            id: "availability",
+            kw: { en: ["available", "hire", "freelance", "full-time", "job offer", "open to work", "vacancy"], ar: ["متوفر", "توظيف", "عمل حر", "شاغر", "دوام"] },
+            answer: L => {
+                const av = CV.availability[L]; const loc = CV.location[L];
+                return L === "ar"
+                    ? `فارس ${av}، ومقيم في ${loc}. يمكنك التواصل مباشرة عبر <a href="${c.whatsapp}" target="_blank">واتساب</a> أو <a href="mailto:${c.email}">البريد الإلكتروني</a> لمناقشة الفرصة.`
+                    : `Fares is ${av}, based in ${loc}. You can reach out directly via <a href="${c.whatsapp}" target="_blank">WhatsApp</a> or <a href="mailto:${c.email}">email</a> to discuss the opportunity.`;
+            }
+        },
+        {
+            id: "contact",
+            kw: { en: ["contact", "email", "phone number", "whatsapp", "reach him", "get in touch"], ar: ["تواصل", "ايميل", "بريد", "هاتف", "رقم", "واتساب"] },
+            answer: L => L === "ar"
+                ? `يمكنك التواصل مع فارس عبر <a href="${c.whatsapp}" target="_blank">واتساب</a> (${c.phone})، أو <a href="mailto:${c.email}">البريد الإلكتروني</a> (${c.email})، أو عبر <a href="${c.linktree}" target="_blank">صفحته على Linktree</a>.`
+                : `You can reach Fares via <a href="${c.whatsapp}" target="_blank">WhatsApp</a> (${c.phone}), <a href="mailto:${c.email}">email</a> (${c.email}), or his <a href="${c.linktree}" target="_blank">Linktree page</a>.`
+        },
+        {
+            id: "cyber",
+            kw: CV.skills.find(s => s.en === "Security Risk Management").kw,
+            answer: L => {
+                const certs = CV.certificates.filter(cert => /cyber|security|hacker/i.test(cert.en)).map(cert => cert[L]);
+                return L === "ar"
+                    ? `نعم — إدارة المخاطر الأمنية من أقوى مهارات فارس (86%). شهاداته ذات الصلة: ${certs.join("، ")}. كما يدرّب موظفين وطلابًا على الحماية من الابتزاز الإلكتروني والوعي الأمني.`
+                    : `Yes — Security Risk Management is one of Fares's strongest skills (86%). Relevant certificates: ${certs.join(", ")}. He also trains employees and students on protection from cyber extortion and security awareness.`;
+            }
+        },
+        {
+            id: "health",
+            kw: CV.experience[0].kw,
+            answer: L => {
+                const e = CV.experience[0];
+                return L === "ar"
+                    ? `نعم — يعمل فارس حاليًا بصفة ${e.role[L]} لدى ${e.org} (${e.period[L]}): ${e.text[L]} ويسعده مناقشة بناء أو دعم أنظمة مشابهة لمؤسسات صحية أخرى.`
+                    : `Yes — Fares currently works as ${e.role[L]} at ${e.org} (${e.period[L]}): ${e.text[L]} He'd be glad to discuss building or supporting similar systems for other health organizations.`;
+            }
+        },
+        {
+            id: "data",
+            kw: CV.skills.find(s => s.en === "Data Analytics").kw,
+            answer: L => L === "ar"
+                ? `تحليل البيانات مصنّف بنسبة 85% ضمن مهارات فارس، مدعومًا بشهادة علم البيانات والتحليل، وعمل فعلي كمهندس تقنية معلومات ومحلل بيانات لدى جمعية العودة الصحية، إضافة إلى إدارة بيانات الناجين ضمن البرامج الإنسانية.`
+                : `Data Analytics is rated 85% among Fares's skills, backed by a Data Science & Analytics certificate and hands-on work as IT Engineer & Data Analyst at Al-Awda Health and Community Association, plus survivor-data management in humanitarian programs.`
+        },
+        {
+            id: "programming",
+            kw: CV.skills.find(s => s.en === "Software Development").kw,
+            answer: L => L === "ar"
+                ? `تطوير البرمجيات مصنّف بنسبة 77% ضمن مهارات فارس. يحمل شهادة تغطي HTML وCSS وJS وSQL وMySQL وPython، وأنجز مشاريع فعلية مثل SysDiag Pro وتطبيق التحكم الصوتي بالذكاء الاصطناعي.`
+                : `Software Development is rated 77% among Fares's skills. He holds a certificate covering HTML, CSS, JS, SQL, MySQL and Python, and has shipped real projects like SysDiag Pro and the Voice Control AI Application.`
+        },
+        {
+            id: "web",
+            kw: CV.skills.find(s => s.en === "Web Development").kw,
+            answer: L => L === "ar"
+                ? `تطوير المواقع مصنّف بنسبة 80% ضمن مهارات فارس. يبني مواقع إلكترونية منذ عام 2019 — مواقع جامعية، ومعارض أعمال طلابية، ومتجر إلكتروني كبير — ويحمل شهادة ووردبريس.`
+                : `Web Development is rated 80% among Fares's skills. He's been building websites since 2019 — university sites, student portfolios, and a large e-commerce platform — and holds a WordPress certificate.`
+        },
+        {
+            id: "ai",
+            kw: CV.projects.find(p => p.en === "Voice Control AI Application" || p.name.en === "Voice Control AI Application")?.kw || { en: ["ai", "artificial intelligence", "machine learning"], ar: ["ذكاء اصطناعي"] },
+            answer: L => L === "ar"
+                ? `فارس يدرس حاليًا ماجستير هندسة الذكاء الاصطناعي، وقد بنى تطبيق التحكم الصوتي بالذكاء الاصطناعي (مشروع تخرجه) — نظام تحكم صوتي كامل بدون استخدام اليدين.`
+                : `Fares is currently pursuing a Master's in AI Engineering, and built the Voice Control AI Application (his Bachelor's project) — a hands-free, voice-driven desktop control system.`
+        },
+        {
+            id: "projects",
+            kw: { en: ["project", "portfolio", "work sample", "showcase"], ar: ["مشاريع", "مشروع", "اعمال", "معرض اعمال"] },
+            answer: L => `${L === "ar" ? "أبرز مشاريع فارس" : "Fares's key projects"}: ` +
+                CV.projects.map(p => `<b>${p.name[L]}</b> (${p.tag[L]})`).join(L === "ar" ? "، " : ", ") +
+                `. ${L === "ar" ? "افتح قسم معرض الأعمال أعلاه للتفاصيل والروابط." : "Open the Portfolio section above for details and links."}`
+        },
+        {
+            id: "skills",
+            kw: { en: ["skill", "skills", "capable", "capabilities", "good at"], ar: ["مهارات", "مهاره", "قدرات", "يجيد"] },
+            answer: L => {
+                const sorted = [...CV.skills].sort((a, b) => b.level - a.level).map(s => `${s[L]} (${s.level}%)`).join(L === "ar" ? "، " : ", ");
+                return L === "ar" ? `أبرز مهارات فارس: ${sorted}.` : `Fares's top skills: ${sorted}.`;
+            }
+        },
+        {
+            id: "experience",
+            kw: { en: ["experience", "work history", "career", "job history"], ar: ["خبره", "عمل سابق", "مسيره مهنيه", "وظائف سابقه"] },
+            answer: L => (L === "ar" ? "المسار المهني لفارس:<br>" : "Fares's experience timeline:<br>") +
+                CV.experience.map(e => `• <b>${e.role[L]}</b> — ${e.org} (${e.period[L]})`).join("<br>")
+        },
+        {
+            id: "education",
+            kw: { en: ["education", "degree", "study", "university", "graduated"], ar: ["تعليم", "جامعه", "دراسه", "تخرج", "شهاده دراسيه"] },
+            answer: L => (L === "ar" ? "تعليم فارس:<br>" : "Fares's education:<br>") +
+                CV.education.map(e => `• <b>${e.title[L]}</b> — ${e.org} (${e.period[L]})`).join("<br>")
+        },
+        {
+            id: "certificates",
+            kw: { en: ["certificate", "certification", "diploma", "credential"], ar: ["شهاده", "شهادات", "دبلوم", "اعتماد"] },
+            answer: L => {
+                const list = CV.certificates.slice(0, 6).map(c2 => c2[L]).join(L === "ar" ? "، " : ", ");
+                return L === "ar"
+                    ? `يحمل فارس أكثر من ${CV.certificates.length} شهادة، منها: ${list}، والمزيد — راجع قسم الشهادات أعلاه للقائمة الكاملة.`
+                    : `Fares holds ${CV.certificates.length}+ certificates, including: ${list}, and more — see the Certificates section above for the full list.`;
+            }
+        },
+        {
+            id: "services",
+            kw: { en: ["service", "services", "offer", "what can you do"], ar: ["خدمات", "خدمه", "يقدم"] },
+            answer: L => `${L === "ar" ? "الخدمات التي يقدمها فارس" : "Services Fares offers"}: ` + CV.services.map(s => s[L]).join(L === "ar" ? "، " : ", ") + "."
+        },
+        {
+            id: "location",
+            kw: { en: ["location", "where is he", "based", "live", "country", "city"], ar: ["موقع", "اين يقيم", "مدينه", "بلد", "يسكن"] },
+            answer: L => L === "ar" ? `فارس مقيم في ${CV.location.ar}.` : `Fares is based in ${CV.location.en}.`
+        },
+        {
+            id: "age_edu_basic",
+            kw: { en: ["age", "how old", "degree level"], ar: ["عمر", "كم عمره", "الدرجه العلميه"] },
+            answer: L => L === "ar" ? `عمر فارس ${CV.age.ar}، ودرجته العلمية ${CV.degree.ar}.` : `Fares is ${CV.age.en}, holding a ${CV.degree.en}.`
+        },
+        {
+            id: "rate",
+            kw: { en: ["rate", "price", "cost", "salary", "how much", "budget"], ar: ["سعر", "تكلفه", "راتب", "كم يكلف", "ميزانيه"] },
+            answer: L => L === "ar"
+                ? `التسعير يعتمد على نطاق المشروع ومدته، ولا يُنشر رقم ثابت هنا. أفضل طريقة هي التواصل المباشر عبر <a href="mailto:${c.email}">البريد الإلكتروني</a> أو <a href="${c.whatsapp}" target="_blank">واتساب</a> مع وصف موجز للمهمة، وسيرد عليك فارس بعرض سعر مناسب.`
+                : `Pricing depends on project scope and duration and isn't published here. The best way is to reach out directly via <a href="mailto:${c.email}">email</a> or <a href="${c.whatsapp}" target="_blank">WhatsApp</a> with a brief description of the task, and Fares will get back to you with a fitting quote.`
+        }
+    ];
+}
+const INTENTS = buildIntents();
+
+// Score every intent against the user's message; return sorted matches above threshold.
+function scoreIntents(userText, L) {
+    const norm = normalizeText(userText);
+    const tokens = tokenize(userText);
+    const scored = INTENTS.map(intent => {
+        const kwList = intent.kw[L] || [];
+        let score = 0;
+        kwList.forEach(kw => { score += keywordScore(norm, tokens, kw); });
+        return { intent, score };
+    }).filter(s => s.score > 0);
+    scored.sort((a, b) => b.score - a.score);
+    return scored;
+}
+
+function answerQuery(raw, L) {
+    const matches = scoreIntents(raw, L);
+    if (!matches.length) {
+        return L === "ar"
+            ? `لم أجد هذا التفصيل تحديدًا في بيانات السيرة الذاتية — أجيب فقط من معلومات موثقة، ولا أخمّن. جرّب السؤال عن الخبرة، المهارات، المشاريع، الشهادات، التوفر، أو التواصل، أو راسل فارس مباشرة عبر <a href="mailto:${CV.contact.email}">${CV.contact.email}</a>.`
+            : `I couldn't find that specific detail in the CV data — I only answer from verified information, never guesses. Try asking about experience, skills, projects, certificates, availability, or contact, or reach Fares directly at <a href="mailto:${CV.contact.email}">${CV.contact.email}</a>.`;
+    }
+    // Take the top intent, and if a second, clearly distinct intent scored
+    // almost as high, combine both answers for a richer, multi-part reply.
+    let out = matches[0].intent.answer(L);
+    if (matches.length > 1 && matches[1].score >= matches[0].score * 0.8 && matches[1].intent.id !== matches[0].intent.id) {
+        out += `<br><br>` + matches[1].intent.answer(L);
+    }
+    return out;
+}
 
 /* ============================================================
-   CHATBOT — keyword-matched, grounded strictly in the CV object
-   above. It never invents projects, employers, or skills that
-   are not present in the data. Answers follow the active language.
+   CHAT UI WIRING
    ============================================================ */
-function addChatMsg(text, who) {
+function addChatMsg(html, who) {
     const win = document.getElementById("chatWindow");
     const row = document.createElement("div");
     row.className = "chat-msg " + who;
-    row.innerHTML = `<div class="chat-avatar"><i class="fas fa-${who === 'bot' ? 'robot' : 'user'}"></i></div><div class="chat-bubble">${text}</div>`;
+    row.innerHTML = `<div class="chat-avatar"><i class="fas fa-${who === 'bot' ? 'robot' : 'user'}"></i></div><div class="chat-bubble">${html}</div>`;
     win.appendChild(row);
     win.scrollTop = win.scrollHeight;
 }
+function addTypingIndicator() {
+    const win = document.getElementById("chatWindow");
+    const row = document.createElement("div");
+    row.className = "chat-msg bot";
+    row.id = "typingIndicator";
+    row.innerHTML = `<div class="chat-avatar"><i class="fas fa-robot"></i></div><div class="chat-bubble typing-dots"><span></span><span></span><span></span></div>`;
+    win.appendChild(row);
+    win.scrollTop = win.scrollHeight;
+}
+function removeTypingIndicator() { const el = document.getElementById("typingIndicator"); if (el) el.remove(); }
 
-function answerQuery(raw) {
-    const q = raw.toLowerCase();
-    const L = currentLang;
-    const has = (...words) => words.some(w => q.includes(w));
-    const t = (obj) => obj[L];
-
-    if (has("hi", "hello", "hey", "مرحبا", "اهلا", "السلام")) {
-        return L === "ar"
-            ? `مرحبًا! يمكنني إخبارك عن خبرة ${t(CV.name)} ومهاراته وشهاداته ومشاريعه ومدى توفره. ماذا تريد أن تعرف؟`
-            : `Hello! I can tell you about ${t(CV.name)}'s experience, skills, certificates, projects, or availability. What would you like to know?`;
-    }
-    if (has("available", "hire", "freelance", "full-time", "job offer", "متوفر", "توظيف", "عمل حر")) {
-        return L === "ar"
-            ? `${t(CV.availability)}. مقيم في ${t(CV.location)}. يمكنك التواصل مباشرة عبر <a href="${CV.contact.whatsapp}" target="_blank">واتساب</a> أو <a href="mailto:${CV.contact.email}">البريد الإلكتروني</a>.`
-            : `${t(CV.availability)}. Based in ${t(CV.location)}. You can reach out directly via <a href="${CV.contact.whatsapp}" target="_blank">WhatsApp</a> or <a href="mailto:${CV.contact.email}">email</a>.`;
-    }
-    if (has("contact", "email", "phone", "whatsapp", "reach", "تواصل", "ايميل", "هاتف")) {
-        return L === "ar"
-            ? `يمكنك التواصل مع فارس عبر <a href="${CV.contact.whatsapp}" target="_blank">واتساب</a> (${CV.contact.phone})، أو <a href="mailto:${CV.contact.email}">البريد الإلكتروني</a>، أو عبر <a href="http://www.${CV.contact.linktree}" target="_blank">${CV.contact.linktree}</a>.`
-            : `You can reach Fares by <a href="${CV.contact.whatsapp}" target="_blank">WhatsApp</a> (${CV.contact.phone}), <a href="mailto:${CV.contact.email}">email</a>, or on <a href="http://www.${CV.contact.linktree}" target="_blank">${CV.contact.linktree}</a>.`;
-    }
-    if (has("cyber", "security", "hack", "أمن", "حماية", "سايبر")) {
-        const cert = CV.certificates.filter(c => /cyber|security/i.test(c.en)).map(c => t(c));
-        return L === "ar"
-            ? `نعم — إدارة المخاطر الأمنية من أقوى مهاراته (86%). الشهادات ذات الصلة: ${cert.join("، ")}. كما يدرّب آخرين على الحماية من الابتزاز الإلكتروني.`
-            : `Yes — Security Risk Management is one of his strongest skills (86%). Relevant certificates: ${cert.join(", ")}. He also trains others on protection from cyber extortion.`;
-    }
-    if (has("health", "hospital", "medical", "clinic", "صحي", "مستشفى")) {
-        const exp = CV.experience.find(e => e.tags.includes("health"));
-        return L === "ar"
-            ? `نعم — يعمل حاليًا بصفة ${t(exp.role)} لدى ${exp.org} (${t(exp.period)}): ${t(exp.text)} ويسعده مناقشة بناء أنظمة مشابهة لمؤسسة صحية.`
-            : `Yes — he currently works as ${t(exp.role)} at ${exp.org} (${t(exp.period)}): ${t(exp.text)} He'd be glad to discuss building similar systems for a healthcare organization.`;
-    }
-    if (has("data", "analyst", "analytics", "بيانات", "تحليل")) {
-        return L === "ar"
-            ? `تحليل البيانات مصنّف بنسبة 85% ضمن مهاراته، مدعومًا بشهادة علم البيانات والتحليل، وعمل فعلي كمهندس تقنية معلومات ومحلل بيانات لدى جمعية العودة الصحية، إضافة إلى إدارة بيانات الناجين في البرامج الإنسانية.`
-            : `Data Analytics is rated 85% among his skills, backed by a Data Science & Analytics certificate and hands-on work as IT Engineer & Data Analyst at Al-Awda Health and Community Association, plus survivor-data management in humanitarian programs.`;
-    }
-    if (has("python", "programming", "developer", "software", "برمجة", "بايثون")) {
-        return L === "ar"
-            ? `تطوير البرمجيات مصنّف بنسبة 77%. يحمل شهادة تغطي HTML وCSS وJS وSQL وMySQL وPython، وأنجز مشاريع فعلية مثل SysDiag Pro وتطبيق التحكم الصوتي بالذكاء الاصطناعي.`
-            : `Software Development is rated 77%. He holds a certificate covering HTML, CSS, JS, SQL, MySQL and Python, and has shipped real projects like SysDiag Pro and the Voice Control AI Application.`;
-    }
-    if (has("web", "website", "wordpress", "frontend", "موقع", "ويب")) {
-        return L === "ar"
-            ? `تطوير المواقع مصنّف بنسبة 80%. يبني مواقع إلكترونية منذ عام 2019 — مواقع جامعية، ومعارض أعمال طلابية، ومتجر إلكتروني كبير — ويحمل شهادة ووردبريس.`
-            : `Web Development is rated 80%. He's been building websites since 2019 — university sites, student portfolios, and a large e-commerce platform — and holds a WordPress certificate.`;
-    }
-    if (has("ai", "artificial intelligence", "machine learning", "ذكاء اصطناعي")) {
-        return L === "ar"
-            ? `يدرس حاليًا ماجستير هندسة الذكاء الاصطناعي، وقد بنى تطبيق التحكم الصوتي بالذكاء الاصطناعي (مشروع تخرجه) — نظام تحكم صوتي كامل بدون استخدام اليدين.`
-            : `He's currently pursuing a Master's in AI Engineering, and built the Voice Control AI Application (his Bachelor's project) — a hands-free, voice-driven desktop control system.`;
-    }
-    if (has("project", "portfolio", "مشاريع", "مشروع")) {
-        return L === "ar"
-            ? `أبرز المشاريع: ${CV.projects.map(p => `<b>${t(p.name)}</b> (${t(p.tag)})`).join("، ")}. افتح قسم معرض الأعمال أعلاه للتفاصيل والروابط.`
-            : `Key projects: ${CV.projects.map(p => `<b>${t(p.name)}</b> (${t(p.tag)})`).join(", ")}. Open the Portfolio section above for details and links.`;
-    }
-    if (has("skill", "skills", "مهارات", "مهارة")) {
-        const sorted = [...CV.skills].sort((a,b)=>b.level-a.level).map(s => `${t(s)} (${s.level}%)`).join(L === "ar" ? "، " : ", ");
-        return L === "ar" ? `أبرز المهارات: ${sorted}.` : `Top skills: ${sorted}.`;
-    }
-    if (has("experience", "work", "career", "خبرة", "عمل سابق")) {
-        return (L === "ar" ? "المسار المهني:<br>" : "Experience timeline:<br>") +
-            CV.experience.map(e => `• <b>${t(e.role)}</b> — ${e.org} (${t(e.period)})`).join("<br>");
-    }
-    if (has("education", "degree", "study", "university", "تعليم", "جامعة", "دراسة")) {
-        return (L === "ar" ? "التعليم:<br>" : "Education:<br>") +
-            CV.education.map(e => `• <b>${t(e.title)}</b> — ${e.org} (${t(e.period)})`).join("<br>");
-    }
-    if (has("certificate", "certification", "شهادة", "شهادات")) {
-        const list = CV.certificates.slice(0, 6).map(c => t(c)).join(L === "ar" ? "، " : ", ");
-        return L === "ar"
-            ? `يحمل أكثر من ${CV.certificates.length} شهادة، منها: ${list}، والمزيد — راجع قسم الشهادات للقائمة الكاملة.`
-            : `He holds ${CV.certificates.length}+ certificates, including: ${list}, and more — see the Certificates section for the full list.`;
-    }
-    if (has("service", "خدمات", "خدمة")) {
-        const list = CV.services.map(s => t(s)).join(L === "ar" ? "، " : ", ");
-        return L === "ar" ? `الخدمات المقدمة: ${list}.` : `Services offered: ${list}.`;
-    }
-    return L === "ar"
-        ? `لم أجد هذا التفصيل تحديدًا في بيانات السيرة الذاتية — أجيب فقط من معلومات موثقة، ولا أخمّن. جرّب السؤال عن الخبرة أو المهارات أو المشاريع أو الشهادات أو التوفر أو التواصل، أو تواصل مع فارس مباشرة عبر <a href="mailto:${CV.contact.email}">${CV.contact.email}</a>.`
-        : `I couldn't find that specific detail in the CV data — I only answer from verified information, I don't guess. Try asking about experience, skills, projects, certificates, availability, or contact, or reach Fares directly at <a href="mailto:${CV.contact.email}">${CV.contact.email}</a>.`;
+function handleChatSend(userText, displayText) {
+    addChatMsg(displayText || userText, "user");
+    addTypingIndicator();
+    // tiny artificial delay so it feels like it's "thinking" rather than an instant lookup
+    setTimeout(() => {
+        removeTypingIndicator();
+        addChatMsg(answerQuery(userText, currentLang), "bot");
+    }, 450 + Math.random() * 350);
 }
 
 document.getElementById("chatForm").addEventListener("submit", e => {
@@ -1354,100 +1643,132 @@ document.getElementById("chatForm").addEventListener("submit", e => {
     const input = document.getElementById("chatInput");
     const val = input.value.trim();
     if (!val) return;
-    addChatMsg(val, "user");
     input.value = "";
-    setTimeout(() => addChatMsg(answerQuery(val), "bot"), 350);
+    handleChatSend(val);
 });
 document.querySelectorAll(".chip").forEach(chip => {
     chip.addEventListener("click", () => {
         const displayLabel = chip.textContent.trim();
-        addChatMsg(displayLabel, "user");
-        setTimeout(() => addChatMsg(answerQuery(chip.dataset.q), "bot"), 350);
+        handleChatSend(chip.dataset.q, displayLabel);
     });
 });
-// Mark welcome message so language switches don't clobber a live chat
 document.getElementById("chatInput").addEventListener("focus", () => {
     document.getElementById("chatWelcomeMsg").dataset.userTouched = "0";
 });
 
 /* ============================================================
-   MATCH ANALYZER — scores a pasted job/project brief against the
-   CV object's skills, experience, and project tags, and flags
-   honest potential gaps against common outside-CV requirement
-   categories. Fully keyword-based and transparent: no external
-   calls, no fabricated claims, everything traces back to a real
-   CV entry (or is clearly labeled as a gap).
+   MATCH ANALYZER — local weighted scoring across skills,
+   experience, and projects, with honest gap detection. Fully
+   deterministic, transparent, and grounded in CV keyword data.
    ============================================================ */
-function runMatchAnalysis(text, storeInput) {
-    const L = currentLang;
-    const t = (obj) => obj[L];
-    const resultBox = document.getElementById("matchResult");
-    if (storeInput) resultBox.dataset.lastText = text;
+const SUMMARY_TEMPLATES = {
+    en: {
+        strong: total => `This looks like a strong fit — the brief overlaps closely with ${total} area(s) of Fares's real, documented experience and skills.`,
+        partial: total => `This is a partial match — Fares covers ${total} relevant area(s) from the brief, though not everything lines up directly.`,
+        weak: () => `No strong direct overlap was found between this brief and Fares's documented CV data. That doesn't rule him out — reach out directly and describe the need.`
+    },
+    ar: {
+        strong: total => `يبدو هذا تطابقًا قويًا — يتقاطع الوصف بشكل واضح مع ${total} من مجالات فارس الموثقة في خبراته ومهاراته.`,
+        partial: total => `هذا تطابق جزئي — يغطي فارس ${total} من المجالات ذات الصلة بالوصف، رغم أن ليس كل شيء متطابقًا بشكل مباشر.`,
+        weak: () => `لم يتم العثور على تطابق مباشر قوي بين هذا الوصف وبيانات فارس الموثقة في سيرته الذاتية. هذا لا يستبعده — تواصل معه مباشرة واشرح الاحتياج.`
+    }
+};
 
-    if (!text) {
+function runMatchAnalysis(text) {
+    const L = currentLang;
+    const resultBox = document.getElementById("matchResult");
+
+    if (!text || !text.trim()) {
         resultBox.innerHTML = `<p style="color:var(--text2)">${L === "ar" ? "الصق وصف وظيفة أو مشروع أعلاه أولاً." : "Paste a job description or project brief above first."}</p>`;
         resultBox.classList.add("show");
         return;
     }
 
-    const matchedSkills = CV.skills.filter(s => s.keywords.some(k => text.includes(k)));
-    const matchedExp = CV.experience.filter(e => e.tags.some(k => text.includes(k)));
-    const matchedProjects = CV.projects.filter(p => p.tags.some(k => text.includes(k)));
-    const gaps = GAP_CATEGORIES.filter(g => g.keywords.some(k => text.includes(k)));
+    const norm = normalizeText(text);
+    const tokens = tokenize(text);
+    const scoreAgainst = (kwList) => kwList.reduce((sum, kw) => sum + keywordScore(norm, tokens, kw), 0);
 
-    const totalCategories = CV.skills.length + CV.experience.length + CV.projects.length;
-    const matchedCategories = matchedSkills.length + matchedExp.length + matchedProjects.length;
-    let score = totalCategories ? Math.round((matchedCategories / totalCategories) * 100) : 0;
-    score = Math.min(score * 3, matchedCategories > 0 ? Math.max(score * 3, 35) : 0);
-    score = Math.min(score, 96);
-    if (gaps.length && matchedCategories > 0) score = Math.max(score - gaps.length * 6, 15);
+    const matchedSkills = CV.skills
+        .map(s => ({ item: s, score: scoreAgainst(s.kw[L]) + scoreAgainst(s.kw.en) * 0.3 }))
+        .filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+    const matchedExp = CV.experience
+        .map(e => ({ item: e, score: scoreAgainst(e.kw[L]) + scoreAgainst(e.kw.en) * 0.3 }))
+        .filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+    const matchedProjects = CV.projects
+        .map(p => ({ item: p, score: scoreAgainst(p.kw[L]) + scoreAgainst(p.kw.en) * 0.3 }))
+        .filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+    const gaps = GAP_CATEGORIES
+        .map(g => ({ item: g, score: scoreAgainst(g.kw[L]) + scoreAgainst(g.kw.en) * 0.3 }))
+        .filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+    const totalMatched = matchedSkills.length + matchedExp.length + matchedProjects.length;
+    const totalPossible = CV.skills.length + CV.experience.length + CV.projects.length;
+    let score = totalPossible ? Math.round((totalMatched / totalPossible) * 100 * 1.8) : 0;
+    if (gaps.length && totalMatched > 0) score -= gaps.length * 8;
+    score = Math.max(0, Math.min(96, score));
 
     const scoreLabel = score >= 60
         ? (L === "ar" ? "تطابق قوي" : "Strong match")
         : score >= 30
             ? (L === "ar" ? "تطابق جزئي" : "Partial match")
-            : (L === "ar" ? "تطابق مباشر محدود" : "Limited direct match");
+            : (L === "ar" ? "تطابق محدود" : "Limited match");
+
+    const tmpl = SUMMARY_TEMPLATES[L];
+    const summary = score >= 60 ? tmpl.strong(totalMatched) : score >= 30 ? tmpl.partial(totalMatched) : tmpl.weak();
+
+    const scoreColor = score >= 60 ? "var(--skin)" : score >= 30 ? "var(--gold)" : "#f87171";
 
     let html = `<div class="match-score-row">
-        <div class="match-score-circle" style="--pct:${score}"><span>${score}%</span></div>
+        <div class="match-score-circle" style="--pct:${score};background:conic-gradient(${scoreColor} calc(${score} * 1%), rgba(148,163,184,.15) 0)"><span>${score}%</span></div>
         <div>
             <div class="match-score-label">${scoreLabel}</div>
-            <div style="color:var(--text2);font-size:.85rem">${L === "ar" ? "استنادًا إلى مهارات وخبرات ومشاريع موثقة في السيرة الذاتية — وليس تخمينًا." : "Based on verified skills, roles and projects in the CV — not a guess."}</div>
+            <div style="color:var(--text2);font-size:.85rem">${L === "ar" ? "تحليل محلي فوري، مستند فقط إلى بيانات السيرة الذاتية الموثقة." : "Instant local analysis, grounded only in verified CV data."}</div>
         </div>
     </div>`;
 
+    html += `<div class="match-summary">${summary}</div>`;
+
     if (matchedSkills.length) {
         html += `<div class="match-block"><h4><i class="fas fa-bolt"></i> ${L === "ar" ? "المهارات المتطابقة" : "Matching skills"}</h4><ul>` +
-            matchedSkills.map(s => `<li>${t(s)} — ${L === "ar" ? "بنسبة" : "rated"} ${s.level}%</li>`).join("") + `</ul></div>`;
+            matchedSkills.map(x => `<li>${x.item[L]} — ${L === "ar" ? "بنسبة" : "rated"} ${x.item.level}%</li>`).join("") + `</ul></div>`;
     }
     if (matchedExp.length) {
         html += `<div class="match-block"><h4><i class="fas fa-briefcase"></i> ${L === "ar" ? "الخبرات ذات الصلة" : "Relevant experience"}</h4><ul>` +
-            matchedExp.map(e => `<li><b>${t(e.role)}</b> ${L === "ar" ? "في" : "at"} ${e.org} (${t(e.period)}) — ${t(e.text)}</li>`).join("") + `</ul></div>`;
+            matchedExp.map(x => `<li><b>${x.item.role[L]}</b> ${L === "ar" ? "في" : "at"} ${x.item.org} (${x.item.period[L]}) — ${x.item.text[L]}</li>`).join("") + `</ul></div>`;
     }
     if (matchedProjects.length) {
         html += `<div class="match-block"><h4><i class="fas fa-code-branch"></i> ${L === "ar" ? "المشاريع ذات الصلة" : "Relevant projects"}</h4><ul>` +
-            matchedProjects.map(p => `<li><b>${t(p.name)}</b> — ${t(p.text)}${p.link ? ` <a href="${p.link}" target="_blank">(${L === "ar" ? "عرض" : "view"})</a>` : ""}</li>`).join("") + `</ul></div>`;
+            matchedProjects.map(x => `<li><b>${x.item.name[L]}</b> — ${x.item.text[L]}${x.item.link ? ` <a href="${x.item.link}" target="_blank">(${L === "ar" ? "عرض" : "view"})</a>` : ""}</li>`).join("") + `</ul></div>`;
     }
     if (gaps.length) {
         html += `<div class="match-block gaps"><h4><i class="fas fa-triangle-exclamation"></i> ${L === "ar" ? "فجوات محتملة" : "Potential gaps"}</h4><ul>` +
-            gaps.map(g => `<li>${t(g)} — ${L === "ar" ? "غير موثّق حاليًا في السيرة الذاتية" : "not currently documented in the CV"}</li>`).join("") + `</ul></div>`;
-    }
-    if (!matchedSkills.length && !matchedExp.length && !matchedProjects.length) {
-        html += `<div class="match-block"><p style="color:var(--text2)">${L === "ar"
-            ? "لم يتم العثور على تطابق مباشر في الكلمات المفتاحية مع بيانات السيرة الذاتية الحالية. هذا لا يستبعد فارس — تواصل معه مباشرة واشرح الاحتياج، وسيؤكد مدى الملاءمة بنفسه."
-            : "No direct keyword overlap found with the current CV data. That doesn't rule Fares out — reach out directly and describe the need, and he can confirm fit himself."}</p></div>`;
+            gaps.map(x => `<li>${x.item[L]} — ${L === "ar" ? "غير موثّق حاليًا في السيرة الذاتية" : "not currently documented in the CV"}</li>`).join("") + `</ul></div>`;
     }
 
     html += `<div class="match-cta"><a href="mailto:${CV.contact.email}?subject=Project%20inquiry" class="btn-primary"><i class="fas fa-paper-plane"></i> ${L === "ar" ? "ناقش هذا مع فارس" : "Discuss this with Fares"}</a></div>`;
 
+    resultBox.dataset.lastText = text;
     resultBox.innerHTML = html;
     resultBox.classList.add("show");
 }
 
 document.getElementById("matchBtn").addEventListener("click", () => {
-    const text = document.getElementById("matchInput").value.toLowerCase().trim();
-    runMatchAnalysis(text, true);
+    const text = document.getElementById("matchInput").value.trim();
+    runMatchAnalysis(text);
 });
+
+// Re-render the match result in the new language if one is already showing
+const _origApplyLang = applyLang;
+applyLang = function (lang) {
+    _origApplyLang(lang);
+    const resultBox = document.getElementById("matchResult");
+    if (resultBox && resultBox.classList.contains("show") && resultBox.dataset.lastText) {
+        runMatchAnalysis(resultBox.dataset.lastText);
+    }
+};
 </script>
 </body>
 </html>
